@@ -25,7 +25,7 @@ const symSvg=g=>sv(320,80,'地図記号',`<text x="160" y="62" font-size="56" te
 const tbl=(R,H)=>`<table class="mx"><thead><tr><th></th>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const op=s=>s[0]==='@'?`<svg viewBox="0 0 120 50" style="width:100px;height:42px"><path d="${s.slice(1)}" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`:s;
 /* 知識 */
-if(typeof KNOW!=='undefined')KNOW.forEach((r,i)=>Q.push({id:'k'+i,t:'know',f:'*',p:r[0],a:r[1][0],d:r[1].slice(1),x:fm(r[1].slice(1).map((w,j)=>[w,r[3][j]])),why:r[2]}));
+if(typeof KNOW!=='undefined')KNOW.forEach((r,i)=>Q.push({id:'k'+i,t:'know',f:r[4]||'*',p:r[0],a:r[1][0],d:r[1].slice(1),x:fm(r[1].slice(1).map((w,j)=>[w,r[3][j]])),why:r[2]}));
 /* 雨温図・人口ピラミッド */
 const kinds=(L,pre,id,p,fig,txt)=>L.forEach((c,i)=>{const o=pre.map(j=>L[(i+j)%L.length]).slice(1);Q.push({id:id+i,t:'read',f:'*',p,pf:fig(c),a:c[0],d:o.map(x=>x[0]),x:fm(o.map(x=>[x[0],info(x[0],x[txt])])),why:info(c[0],c[txt])})});
 if(typeof CL!=='undefined')kinds(CL,[0,2,3,5],'c','この雨温図が表す気候区分は？',c=>clSvg(c[1],c[2]),3);

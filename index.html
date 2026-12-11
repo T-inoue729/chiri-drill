@@ -22,7 +22,7 @@ details{margin-top:22px;background:var(--soft);border-radius:10px;padding:10px 1
 const D=[['chizu','地図と地形','地図・図法・地形図・プレート・海岸地形（試作版）','#1f6f8b','#8fcde0',1],
 ['kiko','気候と農業','雨温図・気候区分・農業の型（試作版）','#2e6b4f','#7fd1a8',1],
 ['jinko','人口・資源・都市','人口ピラミッド・資源・工業・都市・国別統計（試作版）','#a8591a','#e8a768',1],
-['chishi','地誌','世界の諸地域（アジア・ヨーロッパ・アフリカ・アメリカ）','#6d4c8f','#bda0dd',0],
+['chishi','地誌','世界の諸地域：アジア・ヨーロッパ・アフリカ・アメリカ（試作版）','#6d4c8f','#bda0dd',1],
 ['nihon','日本の地理','日本の自然・産業・防災・地域調査','#9c3a2e','#e08a7c',0]];
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 document.getElementById('hub').innerHTML=D.map((d,i)=>{const s=d[5]?get('kobun-hub-'+d[0]):null;
