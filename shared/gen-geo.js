@@ -1,0 +1,41 @@
+/* 地理の問題づくり（全分野で共通）：知識／図・資料の読み取り／統計判定／見分け
+   data.js の KNOW / CL / PY / PAIRS / MAPQ / SYM / STAT から自動で作る */
+const T={
+ know:{name:'知識の確認',desc:'用語・地名・仕組みを選ぶ',ic:'知'},
+ read:{name:'図・資料の読み取り',desc:'雨温図・人口ピラミッド・等高線・地図記号',ic:'図'},
+ stat:{name:'統計判定',desc:'国別の統計の表から国を選ぶ',ic:'統'},
+ diff:{name:'見分け',desc:'まぎらわしい組を区別する',ic:'辨'}};
+const Q=[],RED='#c2453a',info=(n,d)=>`<b>${n}</b>の特徴：${d}。`,fm=o=>Object.fromEntries(o);
+const sv=(w,h,l,b)=>`<svg class="fig" viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${b}</svg>`;
+const clSvg=(T,P)=>{const w=320,h=180,l=26,t=8,b=20,pw=w-l-6,ph=h-t-b,bw=pw/12,yT=v=>t+ph*(1-(v+10)/50),yP=v=>t+ph*(1-v/500);let s='';
+ P.forEach((p,i)=>s+=`<rect x="${l+i*bw+2}" y="${yP(p)}" width="${bw-4}" height="${t+ph-yP(p)}" fill="var(--acc)" opacity=".6"/>`);
+ s+=`<line x1="${l}" x2="${w-6}" y1="${yT(0)}" y2="${yT(0)}" stroke="currentColor" stroke-dasharray="3 3" opacity=".5"/><text x="2" y="${yT(0)+3}" font-size="9" fill="currentColor">0℃</text><polyline fill="none" stroke="${RED}" stroke-width="2.2" points="${T.map((v,i)=>`${l+i*bw+bw/2},${yT(v)}`).join(' ')}"/>`;
+ for(let i=0;i<12;i++)s+=`<text x="${l+i*bw+bw/2}" y="${h-6}" font-size="9" text-anchor="middle" fill="currentColor">${i+1}</text>`;
+ return sv(w,h,'雨温図',s)+`<div class="sub">赤線：気温（月平均）／青棒：降水量　年平均気温 ${Math.round(T.reduce((a,c)=>a+c,0)/12*10)/10}℃・年降水量 ${P.reduce((a,c)=>a+c,0)}mm</div>`};
+const pySvg=Y=>{const w=320,rh=17;let s=`<text x="8" y="14" font-size="10" fill="currentColor">男</text><text x="${w-18}" y="14" font-size="10" fill="currentColor">女</text><text x="${w/2}" y="14" font-size="10" text-anchor="middle" fill="currentColor">高齢↑　若年↓</text>`;
+ Y.forEach((v,i)=>{const y=20+(Y.length-1-i)*rh,x=v*8;s+=`<rect x="${w/2-x}" y="${y}" width="${x}" height="${rh-3}" fill="var(--acc)" opacity=".7"/><rect x="${w/2}" y="${y}" width="${x}" height="${rh-3}" fill="${RED}" opacity=".7"/>`});
+ return sv(w,Y.length*rh+26,'人口ピラミッド',s)};
+const mapSvg=m=>{const w=320,h=180,tx=(x,y,t,a)=>`<text x="${x}" y="${y}" font-size="${a||9}" ${a?'font-weight="700" ':''}fill="currentColor">${t}</text>`;let s='';
+ if(m==='h'){[[60,280,70,100],[75,230,52,200],[90,180,34,300],[105,130,16,400]].forEach(([a,b,ry,v])=>{const cx=(a+b)/2;s+=`<ellipse cx="${cx}" cy="95" rx="${(b-a)/2}" ry="${ry}" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="${cx}" y="${93-ry}" font-size="9" text-anchor="middle" fill="currentColor">${v}m</text>`});
+  s+=`<line x1="67" y1="95" x2="255" y2="95" stroke="${RED}" stroke-dasharray="4 3"/><circle cx="67" cy="95" r="3.5" fill="${RED}"/>${tx(58,112,'A',12)}<circle cx="255" cy="95" r="3.5" fill="${RED}"/>${tx(259,112,'B',12)}`}
+ else{const c=m==='v'?-40:40;[[140,100],[90,200],[40,300]].forEach(([y,v])=>{s+=`<path d="M30 ${y} Q175 ${y+c} 320 ${y}" fill="none" stroke="currentColor" stroke-width="1.5"/>${tx(2,y+3,v+'m')}`});
+  s+=`<circle cx="175" cy="${90+c/2}" r="3.5" fill="${RED}"/>${tx(183,90+c/2+14,'P',12)}`}
+ return sv(w,h,'等高線の模式図',s)};
+const symSvg=g=>sv(320,80,'地図記号',`<text x="160" y="62" font-size="56" text-anchor="middle" fill="currentColor">${g}</text>`);
+const tbl=(R,H)=>`<table class="mx"><thead><tr><th></th>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const op=s=>s[0]==='@'?`<svg viewBox="0 0 120 50" style="width:100px;height:42px"><path d="${s.slice(1)}" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`:s;
+/* 知識 */
+if(typeof KNOW!=='undefined')KNOW.forEach((r,i)=>Q.push({id:'k'+i,t:'know',f:'*',p:r[0],a:r[1][0],d:r[1].slice(1),x:fm(r[1].slice(1).map((w,j)=>[w,r[3][j]])),why:r[2]}));
+/* 雨温図・人口ピラミッド */
+const kinds=(L,pre,id,p,fig,txt)=>L.forEach((c,i)=>{const o=pre.map(j=>L[(i+j)%L.length]).slice(1);Q.push({id:id+i,t:'read',f:'*',p,pf:fig(c),a:c[0],d:o.map(x=>x[0]),x:fm(o.map(x=>[x[0],info(x[0],x[txt])])),why:info(c[0],c[txt])})});
+if(typeof CL!=='undefined')kinds(CL,[0,2,3,5],'c','この雨温図が表す気候区分は？',c=>clSvg(c[1],c[2]),3);
+if(typeof PY!=='undefined')kinds(PY,[0,1,2,3],'y','この人口ピラミッドの型は？',c=>pySvg(c[1]),2);
+/* 等高線・断面図・地図記号 */
+if(typeof MAPQ!=='undefined')MAPQ.forEach((r,i)=>Q.push({id:'m'+i,t:'read',f:'*',p:r[0],pf:mapSvg(r[1]),a:op(r[2]),d:r[3].map(op),x:fm(r[3].map((w,j)=>[op(w),r[4][j]])),why:r[5]}));
+if(typeof SYM!=='undefined')SYM.forEach((y,i)=>{const o=[1,2,3].map(j=>SYM[(i+j)%SYM.length]);Q.push({id:'g'+i,t:'read',f:'*',p:'この地形図の記号が表すものは何か。',pf:symSvg(y[0]),a:y[1],d:o.map(x=>x[1]),x:fm(o.map(x=>[x[1],`<b>${x[1]}</b>の地図記号は「${x[0]}」です。`])),why:`「${y[0]}」は<b>${y[1]}</b>の地図記号です。`})});
+/* 見分け（組の2つから選ぶ） */
+if(typeof PAIRS!=='undefined')PAIRS.forEach((pr,pi)=>{const[a,b,sa,sb,f]=pr,n=[a,b],s=[sa,sb];f.forEach(([t,w],fi)=>Q.push({id:'d'+pi+'_'+fi,t:'diff',f:'*',p:`「${t}」にあてはまるのは？`,a:n[w],d:[n[1-w]],x:{[n[1-w]]:info(n[1-w],s[1-w])},why:info(a,sa)+'<br>'+info(b,sb)}))});
+/* 統計判定：表のA〜Dから国を選ぶ */
+if(typeof STAT!=='undefined')STAT.forEach(([H,C,jobs,pre],si)=>jobs.forEach(([t,p],ji)=>{const L='ABCD',c=p.map(i=>C[i]);Q.push({id:'s'+si+'_'+ji,t:'stat',f:'*',fixed:1,o:c.map((_,i)=>L[i]),p:`${pre}<b>${C[t][0]}</b>にあたるものはどれ？`,pf:tbl(c.map((r,i)=>[L[i],...r[1]]),H),a:L[c.findIndex(r=>r[0]===C[t][0])],d:[],x:fm(c.map((r,i)=>[L[i],`<b>${L[i]}</b>は<b>${r[0]}</b>。${r[2]}。`])),why:`<b>${C[t][0]}</b>は、${C[t][2]}。`})}));
+/* 用語・特徴の一覧 */
+const tl=()=>[...(typeof PAIRS!=='undefined'?PAIRS.flatMap(p=>[[p[0],p[2]],[p[1],p[3]]]):[]),...(typeof CL!=='undefined'?CL.map(c=>[c[0],c[3]]):[]),...(typeof PY!=='undefined'?PY.map(c=>[c[0],c[2]]):[]),...(typeof KNOW!=='undefined'?KNOW.map(k=>[k[1][0],k[2]]):[])].map(([n,d])=>({t:n+d,h:`<div class="wh"><b>${n}</b></div><div class="wm"><span>${d}</span></div>`}));
