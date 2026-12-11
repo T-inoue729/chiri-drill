@@ -7,7 +7,7 @@ const T={
  diff:{name:'見分け',desc:'まぎらわしい組を区別する',ic:'辨'}};
 const Q=[],RED='#c2453a',info=(n,d)=>`<b>${n}</b>の特徴：${d}。`,fm=o=>Object.fromEntries(o);
 const sv=(w,h,l,b)=>`<svg class="fig" viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${b}</svg>`;
-const clSvg=(T,P)=>{const w=320,h=180,l=26,t=8,b=20,pw=w-l-6,ph=h-t-b,bw=pw/12,yT=v=>t+ph*(1-(v+10)/50),yP=v=>t+ph*(1-v/500);let s='';
+const clSvg=(T,P)=>{const w=320,h=180,l=26,t=8,b=20,pw=w-l-6,ph=h-t-b,bw=pw/12,tm=Math.min(-10,Math.floor(Math.min(...T)/10)*10),yT=v=>t+ph*(1-(v-tm)/(40-tm)),yP=v=>t+ph*(1-v/500);let s='';
  P.forEach((p,i)=>s+=`<rect x="${l+i*bw+2}" y="${yP(p)}" width="${bw-4}" height="${t+ph-yP(p)}" fill="var(--acc)" opacity=".6"/>`);
  s+=`<line x1="${l}" x2="${w-6}" y1="${yT(0)}" y2="${yT(0)}" stroke="currentColor" stroke-dasharray="3 3" opacity=".5"/><text x="2" y="${yT(0)+3}" font-size="9" fill="currentColor">0℃</text><polyline fill="none" stroke="${RED}" stroke-width="2.2" points="${T.map((v,i)=>`${l+i*bw+bw/2},${yT(v)}`).join(' ')}"/>`;
  for(let i=0;i<12;i++)s+=`<text x="${l+i*bw+bw/2}" y="${h-6}" font-size="9" text-anchor="middle" fill="currentColor">${i+1}</text>`;
