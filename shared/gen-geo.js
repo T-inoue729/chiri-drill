@@ -7,11 +7,11 @@ const T={
  diff:{name:'見分け',desc:'まぎらわしい組を区別する',ic:'辨'}};
 const Q=[],RED='#c2453a',info=(n,d)=>`<b>${n}</b>の特徴：${d}。`,fm=o=>Object.fromEntries(o);
 const sv=(w,h,l,b)=>`<svg class="fig" viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${b}</svg>`;
-const clSvg=(T,P)=>{const w=320,h=180,l=26,t=8,b=20,pw=w-l-6,ph=h-t-b,bw=pw/12,tm=Math.min(-10,Math.floor(Math.min(...T)/10)*10),yT=v=>t+ph*(1-(v-tm)/(40-tm)),yP=v=>t+ph*(1-v/500);let s='';
+const clSvg=(T,P)=>{const w=320,h=180,l=26,t=8,b=20,pw=w-l-6,ph=h-t-b,bw=pw/12,tm=Math.min(-10,Math.floor(Math.min(...T)/10)*10),yT=v=>t+ph*(1-(v-tm)/(40-tm)),pm=Math.max(500,Math.ceil(Math.max(...P)/100)*100),yP=v=>t+ph*(1-v/pm);let s='';
  P.forEach((p,i)=>s+=`<rect x="${l+i*bw+2}" y="${yP(p)}" width="${bw-4}" height="${t+ph-yP(p)}" fill="var(--acc)" opacity=".6"/>`);
  s+=`<line x1="${l}" x2="${w-6}" y1="${yT(0)}" y2="${yT(0)}" stroke="currentColor" stroke-dasharray="3 3" opacity=".5"/><text x="2" y="${yT(0)+3}" font-size="9" fill="currentColor">0℃</text><polyline fill="none" stroke="${RED}" stroke-width="2.2" points="${T.map((v,i)=>`${l+i*bw+bw/2},${yT(v)}`).join(' ')}"/>`;
  for(let i=0;i<12;i++)s+=`<text x="${l+i*bw+bw/2}" y="${h-6}" font-size="9" text-anchor="middle" fill="currentColor">${i+1}</text>`;
- return sv(w,h,'雨温図',s)+`<div class="sub">赤線：気温（月平均）／青棒：降水量　年平均気温 ${Math.round(T.reduce((a,c)=>a+c,0)/12*10)/10}℃・年降水量 ${P.reduce((a,c)=>a+c,0)}mm</div>`};
+ return sv(w,h,'雨温図',s)+`<div class="sub">赤線：気温（月平均）／青棒：降水量（図の上端は${pm}mm）　年平均気温 ${Math.round(T.reduce((a,c)=>a+c,0)/12*10)/10}℃・年降水量 ${P.reduce((a,c)=>a+c,0)}mm</div>`};
 const pySvg=Y=>{const w=320,rh=17;let s=`<text x="8" y="14" font-size="10" fill="currentColor">男</text><text x="${w-18}" y="14" font-size="10" fill="currentColor">女</text><text x="${w/2}" y="14" font-size="10" text-anchor="middle" fill="currentColor">高齢↑　若年↓</text>`;
  Y.forEach((v,i)=>{const y=20+(Y.length-1-i)*rh,x=v*8;s+=`<rect x="${w/2-x}" y="${y}" width="${x}" height="${rh-3}" fill="var(--acc)" opacity=".7"/><rect x="${w/2}" y="${y}" width="${x}" height="${rh-3}" fill="${RED}" opacity=".7"/>`});
  return sv(w,Y.length*rh+26,'人口ピラミッド',s)};
@@ -28,6 +28,8 @@ const lb=(x,y,t)=>`<text x="${x}" y="${y}" font-size="12" font-weight="700" text
 const rv=d=>{let s='';const v=d>0?[130,120,110,100]:[100,110,120,130];[100,150,200,250].forEach((x,i)=>{s+=`<path d="M${x+14*d} 22 Q${x-30*d} 92 ${x+14*d} 162" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="${x+14*d}" y="14" font-size="9" text-anchor="middle" fill="currentColor">${v[i]}m</text>`});return s+`<path d="M12 92L308 92" fill="none" stroke="var(--acc)" stroke-width="3.5"/>`+lb(10,112,'A')+lb(306,112,'B')};
 const H3=[[110,70,20],[80,50,30],[50,30,40]];
 Object.assign(LM,{p1:ell(160,92,H3),p5:ell(160,92,H3)+pt(65,92,'X')+pt(95,92,'Y'),p2:rv(1),p3:rv(-1),p8:ell(90,92,[[60,50,100],[42,36,110],[24,20,120]])+ell(230,92,[[64,54,100],[48,40,110],[32,26,120],[16,12,130]])+lb(90,172,'A山')+lb(230,172,'B山')});
+const ln=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${RED}" stroke-width="1.8" stroke-dasharray="5 3"/>`;
+Object.assign(LM,{x1:ell(160,92,H3)+ln(45,92,275,92)+lb(45,112,'X')+lb(275,112,'Y'),x2:LM.p8+ln(20,92,300,92)+lb(14,112,'P')+lb(306,112,'Q'),x3:[1,2,3,4].map(k=>[92-14*k,92+14*k].map(y=>`<path d="M20 ${y}L300 ${y}" fill="none" stroke="currentColor" stroke-width="1.3"/>`).join('')+`<text x="262" y="${92-14*k-3}" font-size="9" fill="currentColor">${100+10*k}m</text>`).join('')+`<path d="M20 92L300 92" fill="none" stroke="var(--acc)" stroke-width="3.5"/>`+ln(160,20,160,164)+lb(160,14,'X')+lb(160,176,'Y')});
 const mapSvg=m=>{const w=320,h=180,tx=(x,y,t,a)=>`<text x="${x}" y="${y}" font-size="${a||9}" ${a?'font-weight="700" ':''}fill="currentColor">${t}</text>`;let s='';
  if(m==='h'){[[60,280,70,100],[75,230,52,200],[90,180,34,300],[105,130,16,400]].forEach(([a,b,ry,v])=>{const cx=(a+b)/2;s+=`<ellipse cx="${cx}" cy="95" rx="${(b-a)/2}" ry="${ry}" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="${cx}" y="${93-ry}" font-size="9" text-anchor="middle" fill="currentColor">${v}m</text>`});
   s+=`<line x1="67" y1="95" x2="255" y2="95" stroke="${RED}" stroke-dasharray="4 3"/><circle cx="67" cy="95" r="3.5" fill="${RED}"/>${tx(58,112,'A',12)}<circle cx="255" cy="95" r="3.5" fill="${RED}"/>${tx(259,112,'B',12)}`}
@@ -42,7 +44,7 @@ const op=s=>s[0]==='@'?`<svg viewBox="0 0 120 50" style="width:100px;height:42px
 if(typeof KNOW!=='undefined')KNOW.forEach((r,i)=>Q.push({id:'k'+i,t:'know',f:r[4]||'*',p:r[0],a:r[1][0],d:r[1].slice(1),x:fm(r[1].slice(1).map((w,j)=>[w,r[3][j]])),why:r[2]}));
 /* 雨温図・人口ピラミッド */
 const kinds=(L,pre,id,p,fig,txt)=>L.forEach((c,i)=>{const o=pre.map(j=>L[(i+j)%L.length]).slice(1);Q.push({id:id+i,t:'read',f:'*',p,pf:fig(c),a:c[0],d:o.map(x=>x[0]),x:fm(o.map(x=>[x[0],info(x[0],x[txt])])),why:info(c[0],c[txt])})});
-if(typeof CL!=='undefined')kinds(CL,[0,2,3,5],'c','この雨温図が表す気候区分は？',c=>clSvg(c[1],c[2]),3);
+if(typeof CL!=='undefined')kinds(CL,[0,2,3,5],'c',typeof CLQ!=='undefined'?CLQ:'この雨温図が表す気候区分は？',c=>clSvg(c[1],c[2]),3);
 if(typeof PY!=='undefined')kinds(PY,[0,1,2,3],'y','この人口ピラミッドの型は？',c=>pySvg(c[1]),2);
 /* 等高線・断面図・地図記号 */
 if(typeof MAPQ!=='undefined')MAPQ.forEach((r,i)=>Q.push({id:'m'+i,t:'read',f:'*',p:r[0],pf:mapSvg(r[1]),a:op(r[2]),d:r[3].map(op),x:fm(r[3].map((w,j)=>[op(w),r[4][j]])),why:r[5]}));
