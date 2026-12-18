@@ -19,12 +19,12 @@ details{margin-top:22px;background:var(--soft);border-radius:10px;padding:10px 1
 <p><b>注意</b>：ホーム画面のアイコンから開いたときと、ブラウザで開いたときでは、学習記録が別々に保存されます。いつも同じ開き方で使ってください。</p></details>
 <p class="foot">2回続けて正解すると「習得」になります。学習記録はこの端末のブラウザに保存されます。</p></div>
 <script>
-const D=[['chizu','地図と地形','地図・図法・地形図・プレート・海岸地形（試作版）','#1f6f8b','#8fcde0',1],
-['kiko','気候と農業','雨温図・気候区分・農業の型（試作版）','#2e6b4f','#7fd1a8',1],
-['jinko','人口・資源・都市','人口ピラミッド・資源・工業・都市・国別統計（試作版）','#a8591a','#e8a768',1],
-['chishi','地誌','世界の諸地域：アジア・ヨーロッパ・アフリカ・アメリカ（試作版）','#6d4c8f','#bda0dd',1],
-['nihon','日本の地理','日本の自然・産業・防災・地域調査（試作版）','#9c3a2e','#e08a7c',1],
-['sougou','総合問題','気候・農業・人口・資源・都市・地誌・日本をつなぐ（試作版）','#425b68','#9fb7c4',1]];
+const D=[['chizu','地図と地形','地図・図法・地形図・プレート・海岸地形','#1f6f8b','#8fcde0',1],
+['kiko','気候と農業','雨温図・気候区分・農業の型','#2e6b4f','#7fd1a8',1],
+['jinko','人口・資源・都市','人口ピラミッド・資源・工業・都市・国別統計','#a8591a','#e8a768',1],
+['chishi','地誌','世界の諸地域：アジア・ヨーロッパ・アフリカ・アメリカ','#6d4c8f','#bda0dd',1],
+['nihon','日本の地理','日本の自然・産業・防災・地域調査','#9c3a2e','#e08a7c',1],
+['sougou','総合問題','気候・農業・人口・資源・都市・地誌・日本をつなぐ','#425b68','#9fb7c4',1]];
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 document.getElementById('hub').innerHTML=D.map((d,i)=>{const s=d[5]?get('kobun-hub-'+d[0]):null;
  return `<a class="dc${d[5]?'':' off'}" ${d[5]?`href="${d[0]}/"`:''} style="--a:${d[3]}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[2]}</small>
